@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>かんたん注文（書かない注文） | 海鮮餃子 北京</title>
+    <meta name="description" content="海鮮餃子 北京の通販を、文字を打たずに注文できるページ。タップで選んで、声で伝えて、送るだけ。FAX・印刷の注文書にも対応。">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .ko { --red:#b3261e; --ink:#1a1412; --cream:#fbf5ea; font-size:18px; }
+        .ko h2 { font-size:1.5em; }
+        .ko .lead { display:flex; gap:14px; align-items:center; background:var(--cream); border:2px solid #e8d9bd; border-radius:14px; padding:14px; }
+        .ko .lead p { margin:0; font-size:1.05em; line-height:1.7; }
+        .ko .steps { display:flex; gap:6px; margin:14px 0 4px; }
+        .ko .steps span { flex:1; text-align:center; padding:8px 4px; border-radius:8px; background:#eee; font-weight:700; font-size:.9em; color:#777; }
+        .ko .steps span.on { background:var(--red); color:#fff; }
+        .ko .card { display:flex; gap:12px; align-items:center; border:2px solid #ddd; border-radius:14px; padding:14px; margin:12px 0; background:#fff; }
+        .ko .card.picked { border-color:var(--red); background:#fff6f4; }
+        .ko .card .info { flex:1; }
+        .ko .card .name { font-weight:900; font-size:1.15em; }
+        .ko .card .desc { font-size:.9em; color:#555; line-height:1.5; margin-top:4px; }
+        .ko .card .price { font-weight:700; color:var(--red); margin-top:4px; }
+        .ko .qty { display:flex; align-items:center; gap:8px; }
+        .ko .qty button { width:52px; height:52px; border-radius:50%; border:2px solid var(--ink); background:#fff; font-size:1.6em; font-weight:900; line-height:1; cursor:pointer; }
+        .ko .qty button:disabled { opacity:.3; cursor:default; }
+        .ko .qty .n { min-width:1.6em; text-align:center; font-size:1.6em; font-weight:900; }
+        .ko .note { font-size:.9em; color:#6b5f55; line-height:1.6; }
+        .ko .warn { background:#fff4d6; border:1px solid #f0c75e; border-radius:10px; padding:10px 12px; font-size:.95em; }
+        .ko .bigmic { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; padding:20px; border:none; border-radius:16px; background:var(--red); color:#fff; font-size:1.25em; font-weight:900; cursor:pointer; }
+        .ko .bigmic.rec { background:#1a1412; }
+        .ko .bigmic svg { width:34px; height:34px; }
+        .ko .field { margin:14px 0; }
+        .ko .field label { display:block; font-weight:700; margin-bottom:6px; }
+        .ko .field .row { display:flex; gap:8px; }
+        .ko .field input, .ko .field select, .ko .field textarea { flex:1; width:100%; font-size:1.05em; padding:14px; border:2px solid #ccc; border-radius:10px; box-sizing:border-box; }
+        .ko .field textarea { min-height:110px; }
+        .ko .mic { flex:none; width:56px; border:2px solid var(--ink); border-radius:10px; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        .ko .mic.rec { background:var(--red); border-color:var(--red); }
+        .ko .mic.rec svg path, .ko .mic.rec svg rect { stroke:#fff; }
+        .ko .mic svg { width:26px; height:26px; }
+        .ko .opt { display:flex; gap:10px; align-items:center; padding:14px; border:2px solid #ddd; border-radius:12px; margin:8px 0; font-weight:700; cursor:pointer; background:#fff; }
+        .ko .opt input { width:26px; height:26px; }
+        .ko .summary { background:var(--cream); border:2px solid #e8d9bd; border-radius:14px; padding:14px 16px; line-height:1.8; }
+        .ko .actions { display:grid; gap:12px; margin-top:16px; }
+        .ko .actions button, .ko .actions a.btn { display:block; text-align:center; padding:18px; border-radius:14px; font-size:1.15em; font-weight:900; cursor:pointer; text-decoration:none; border:3px solid var(--ink); background:#fff; color:var(--ink); }
+        .ko .actions .primary { background:var(--red); border-color:var(--red); color:#fff; }
+        .ko .actions small { display:block; font-weight:500; font-size:.75em; margin-top:4px; }
+        .ko .dev { background:#e8f0ff; border:1px dashed #6b8fd6; border-radius:10px; padding:10px 12px; font-size:.85em; color:#2a4a8a; }
+        #sheet { display:none; }
+        @media print {
+            .site-wrapper { display:none !important; }
+            body { background:#fff !important; }
+            #sheet { display:block; width:100%; font-family:"Noto Sans JP",sans-serif; color:#000; }
+            @page { size:A4; margin:14mm; }
+        }
+        .sheet-title { font-size:24pt; font-weight:900; text-align:center; margin:0 0 4mm; }
+        .sheet-fax { text-align:center; font-size:16pt; font-weight:900; border:2px solid #000; padding:3mm; margin-bottom:5mm; }
+        .sheet table { width:100%; border-collapse:collapse; font-size:13pt; }
+        .sheet th, .sheet td { border:1.5px solid #000; padding:3mm; vertical-align:middle; }
+        .sheet th { width:30%; background:#eee; text-align:left; }
+        .sheet .box { display:inline-block; width:7mm; height:7mm; border:1.5px solid #000; vertical-align:middle; margin-right:2mm; text-align:center; line-height:7mm; font-weight:900; }
+        .sheet .write { height:11mm; }
+        .sheet .foot { font-size:10pt; margin-top:4mm; line-height:1.6; }
+    </style>
+</head>
+<body>
+    <div class="site-wrapper">
+        <header class="site-header">
+            <a href="index.html">
+                <img src="images/logo_banner.png" alt="海鮮餃子 北京" class="logo">
+            </a>
+        </header>
+        <nav class="site-nav">
+            <ul>
+                <li><a href="index.html">ホーム</a></li>
+                <li><a href="order.html">ネットショップ：ECサイト</a></li>
+                <li><a href="menu.html">メニュー</a></li>
+                <li><a href="about.html">店舗紹介</a></li>
+                <li><a href="howto.html">餃子の焼き方</a></li>
+                <li><a href="news/">ブログ</a></li>
+                <li><a href="gallery.html">ギャラリー</a></li>
+                <li><a href="contact.html">お問合わせ</a></li>
+            </ul>
+        </nav>
+        <main class="ko">
+            <section class="section">
+                <p class="dev"><strong>試作版（DEV）</strong>：このページは動作確認用です。送信した内容はお店のメールに届きます。</p>
+                <h2>かんたん注文（書かない注文）</h2>
+                <div class="lead">
+                    <div id="chan" aria-hidden="true"></div>
+                    <p><strong>文字を打たなくても大丈夫。</strong><br>タップで選んで、マイクに話して、送るだけ。お店からお支払いの案内をお送りします。</p>
+                </div>
+                <div class="steps" aria-hidden="true"><span class="on" id="st1">1 選ぶ</span><span id="st2">2 伝える</span><span id="st3">3 送る</span></div>
+            </section>
+
+            <!-- 1 選ぶ -->
+            <section class="section" id="sec1">
+                <h2>1. 餃子を選ぶ</h2>
+                <p class="note">＋を押して数を決めてください。1回のご注文は<strong>合計2セットまで</strong>です（送料が同じになります）。</p>
+                <div id="items"></div>
+                <label class="opt"><input type="checkbox" id="tare"> 追加の「特製 餃子のタレ（5人前・瓶）」もほしい</label>
+                <p class="note">どのセットにも餃子のたれは付いています。</p>
+                <p class="warn" id="limit" hidden>合計2セットまでです。3セット以上ほしいときは、備考で「もう1回分」とお伝えください。</p>
+            </section>
+
+            <!-- 2 伝える -->
+            <section class="section" id="sec2">
+                <h2>2. お届け先を伝える</h2>
+                <button type="button" class="bigmic" id="bigmic">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#fff" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span id="bigmic-label">ここを押して、まとめて話す</span>
+                </button>
+                <p class="note">例：「枚方市宮之阪1の19の2、山田太郎です。電話は090の1234の5678。来週の土曜日に届けてほしいです」<br>話した内容は下の「話した内容」に入ります。お店で確認して整えますので、言い間違いがあっても大丈夫です。</p>
+                <div class="field">
+                    <label for="said">話した内容（そのまま送られます）</label>
+                    <textarea id="said" name="said" placeholder="マイクで話すと、ここに文字が入ります。手で書いても構いません。"></textarea>
+                </div>
+                <p class="note"><strong>一つずつ入れたい方へ</strong>：各欄の右のマイクを押すと、その欄だけ声で入れられます。スマホに登録した住所や名前の「自動入力」も使えます。</p>
+                <div class="field"><label for="name">お名前</label><div class="row"><input id="name" name="name" autocomplete="name" placeholder="山田 太郎"><button type="button" class="mic" data-for="name" aria-label="お名前を声で入力"></button></div></div>
+                <div class="field"><label for="tel">電話番号</label><div class="row"><input id="tel" name="tel" type="tel" autocomplete="tel" placeholder="09012345678"><button type="button" class="mic" data-for="tel" aria-label="電話番号を声で入力"></button></div></div>
+                <div class="field"><label for="zip">郵便番号（7けた）</label><div class="row"><input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="5730022"><button type="button" class="mic" data-for="zip" aria-label="郵便番号を声で入力"></button></div><p class="note" id="zipmsg">郵便番号を入れると、住所の前半が自動で入ります。</p></div>
+                <div class="field"><label for="addr">ご住所</label><div class="row"><input id="addr" name="addr" autocomplete="street-address" placeholder="大阪府枚方市宮之阪1-19-2"><button type="button" class="mic" data-for="addr" aria-label="ご住所を声で入力"></button></div></div>
+                <div class="field"><label for="email">メールアドレス（あれば）</label><input id="email" name="email" type="email" autocomplete="email" placeholder="なくても大丈夫です"></div>
+                <div class="field"><label for="when">お届けの希望</label>
+                    <select id="when" name="when"><option>いちばん早い日</option><option>日にちを指定したい（備考へ）</option></select></div>
+                <div class="field"><label for="pay">お支払いの希望</label>
+                    <select id="pay" name="pay"><option>銀行振込</option><option>コンビニ払い</option><option>お店に相談したい</option></select></div>
+                <label class="opt"><input type="checkbox" id="gift"> 贈り物です（お届け先が自分と違う）</label>
+                <div class="field"><label for="memo">備考</label><div class="row"><textarea id="memo" name="memo" placeholder="贈り先、届けてほしい日など"></textarea><button type="button" class="mic" data-for="memo" aria-label="備考を声で入力"></button></div></div>
+            </section>
+
+            <!-- 3 送る -->
+            <section class="section" id="sec3">
+                <h2>3. 内容を確かめて送る</h2>
+                <div class="summary" id="summary"></div>
+                <div class="actions">
+                    <button type="button" class="primary" id="send">この内容でお店に送る<small>お店から確認のご連絡をします</small></button>
+                    <button type="button" id="print">注文書を印刷してFAXする<small>入力した内容入りの用紙。FAX 072-849-0606</small></button>
+                    <button type="button" id="printblank">白紙の注文書を印刷する<small>手で書いてFAX、または写真を撮って送れます</small></button>
+                    <a class="btn" href="tel:0728490433">電話で注文する<small>072-849-0433（火曜定休）</small></a>
+                </div>
+                <p class="note" style="margin-top:14px">お預かりしたお名前・ご住所・お電話番号は、ご注文の確認と発送のためだけに使います。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+                <div id="sent" class="summary" style="display:none;background:#e6ffe6;border-color:#88cc88"><strong>送信しました。</strong><br>ご注文ありがとうございます。お店で内容を確認し、お支払いのご案内をお送りします。</div>
+            </section>
+
+            <form id="f" action="https://formsubmit.co/kaisen.gyoza.pekin@gmail.com" method="POST" style="display:none">
+                <input type="hidden" name="_subject" value="【かんたん注文・DEV試作】新しいご注文">
+                <input type="hidden" name="_template" value="table">
+                <input type="hidden" name="_captcha" value="false">
+                <input type="text" name="_honey" style="display:none">
+                <input type="hidden" name="_next" id="next">
+                <input type="hidden" name="ご注文" id="f_items">
+                <input type="hidden" name="追加のタレ" id="f_tare">
+                <input type="hidden" name="話した内容" id="f_said">
+                <input type="hidden" name="お名前" id="f_name">
+                <input type="hidden" name="電話番号" id="f_tel">
+                <input type="hidden" name="郵便番号" id="f_zip">
+                <input type="hidden" name="ご住所" id="f_addr">
+                <input type="hidden" name="メール" id="f_email">
+                <input type="hidden" name="お届け希望" id="f_when">
+                <input type="hidden" name="お支払い希望" id="f_pay">
+                <input type="hidden" name="贈り物" id="f_gift">
+                <input type="hidden" name="備考" id="f_memo">
+            </form>
+        </main>
+        <footer class="site-footer">
+            <div class="footer-links">
+                <a href="index.html">ホーム</a>
+                <a href="menu.html">メニュー</a>
+                <a href="about.html">店舗紹介</a>
+                <a href="contact.html">お問合わせ</a>
+                <a href="privacy.html">プライバシーポリシー</a>
+            </div>
+            <p class="copyright">&copy; 海鮮餃子 北京 All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <!-- 印刷用の注文書 -->
+    <div id="sheet" class="sheet"></div>
+
+    <script>
+    const ITEMS = [
+        { id:'kaiou',  name:'海王餃子セット', price:7760, desc:'お店の看板、海王餃子のセット' },
+        { id:'kaisen', name:'海鮮餃子セット', price:6220, desc:'海老・たこ・貝柱と肉餃子。4種類45個入り' },
+        { id:'niku',   name:'肉餃子セット',   price:3850, desc:'先代から続く、北京の定番の肉餃子' }
+    ];
+    const MAX = 2;
+    const qty = { kaiou:0, kaisen:0, niku:0 };
+    const $ = id => document.getElementById(id);
+    const total = () => Object.values(qty).reduce((a,b)=>a+b,0);
+
+    // ペキンちゃん（小さめ）
+    $('chan').innerHTML = '<svg width="84" viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg"><circle cx="112" cy="78" r="52" fill="#1a1412"/><circle cx="288" cy="78" r="52" fill="#1a1412"/><path d="M150 278 Q200 268 250 278 L292 470 Q200 490 108 470 Z" fill="#c62828" stroke="#1a1412" stroke-width="7"/><ellipse cx="200" cy="190" rx="104" ry="94" fill="#fff3e6" stroke="#1a1412" stroke-width="8"/><path d="M96 196 Q92 92 200 88 Q308 92 304 196 Q290 150 262 140 L254 158 L242 138 L230 156 L218 136 L206 154 L194 134 L182 154 L170 136 L158 156 L146 140 Q112 152 96 196 Z" fill="#1a1412"/><path d="M140 196 Q158 178 176 196 M224 196 Q242 178 260 196" stroke="#1a1412" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M184 232 Q200 248 216 232" stroke="#1a1412" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="136" cy="226" rx="18" ry="10" fill="#f2a08f"/><ellipse cx="264" cy="226" rx="18" ry="10" fill="#f2a08f"/></svg>';
+
+    function renderItems(){
+        $('items').innerHTML = ITEMS.map(it => `
+          <div class="card ${qty[it.id]?'picked':''}">
+            <div class="info"><div class="name">${it.name}</div><div class="desc">${it.desc}</div><div class="price">${it.price.toLocaleString()}円（送料別）</div></div>
+            <div class="qty">
+              <button type="button" aria-label="${it.name}を減らす" data-id="${it.id}" data-d="-1" ${qty[it.id]===0?'disabled':''}>-</button>
+              <span class="n" aria-live="polite">${qty[it.id]}</span>
+              <button type="button" aria-label="${it.name}を増やす" data-id="${it.id}" data-d="1" ${total()>=MAX?'disabled':''}>+</button>
+            </div>
+          </div>`).join('');
+        $('limit').hidden = total() < MAX;
+        renderSummary();
+    }
+    $('items').addEventListener('click', e => {
+        const b = e.target.closest('button[data-id]'); if(!b) return;
+        const id=b.dataset.id, d=+b.dataset.d;
+        if(d>0 && total()>=MAX) return;
+        qty[id] = Math.max(0, qty[id]+d); renderItems();
+    });
+
+    function itemsText(){
+        const t = ITEMS.filter(i=>qty[i.id]).map(i=>`${i.name} ${qty[i.id]}セット`);
+        return t.length ? t.join('、') : '（まだ選ばれていません）';
+    }
+    function v(id){ const e=$(id); return e.type==='checkbox' ? (e.checked?'はい':'いいえ') : e.value.trim(); }
+    function renderSummary(){
+        const rows = [
+            ['ご注文', itemsText()],
+            ['追加のタレ', $('tare').checked?'ほしい':'なし'],
+            ['お名前', v('name')||'―'],
+            ['ご住所', [v('zip'), v('addr')].filter(Boolean).join(' ')||'―'],
+            ['電話', v('tel')||'―'],
+            ['話した内容', v('said')||'―'],
+            ['お届け', v('when')], ['お支払い', v('pay')]
+        ];
+        $('summary').innerHTML = rows.map(r=>`<div><strong>${r[0]}</strong>：${r[1].replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>`).join('');
+        $('st2').classList.toggle('on', total()>0);
+        $('st3').classList.toggle('on', total()>0 && (v('said')||v('name')||v('tel')));
+    }
+    document.querySelectorAll('input,select,textarea').forEach(e => e.addEventListener('input', renderSummary));
+    document.querySelectorAll('input[type=checkbox],select').forEach(e => e.addEventListener('change', renderSummary));
+
+    // 郵便番号から住所（zipcloud）
+    $('zip').addEventListener('input', () => {
+        const z = $('zip').value.replace(/[^0-9０-９]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+        if(z.length!==7) return;
+        const cb = 'zc'+Date.now();
+        window[cb] = res => {
+            if(res && res.results){ const r=res.results[0]; if(!$('addr').value) $('addr').value = r.address1+r.address2+r.address3; $('zipmsg').textContent='住所の前半を入れました。番地と建物名を足してください。'; renderSummary(); }
+            else { $('zipmsg').textContent='その郵便番号は見つかりませんでした。'; }
+            delete window[cb];
+        };
+        const s=document.createElement('script'); s.src=`https://zipcloud.ibsnet.co.jp/api/search?zipcode=${z}&callback=${cb}`; document.body.appendChild(s);
+    });
+
+    // 声で入力（ブラウザ内蔵の音声認識）
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const MIC = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="#1a1412" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="#1a1412" stroke-width="2" stroke-linecap="round"/></svg>';
+    document.querySelectorAll('.mic').forEach(b => b.innerHTML = MIC);
+    let rec=null, recBtn=null;
+    function stopRec(){ if(rec){ rec.stop(); } }
+    function startRec(targetId, btn, continuous){
+        if(!SR){ alert('このブラウザは声での入力に対応していません。スマホのキーボードのマイクボタンもお使いいただけます。'); return; }
+        if(rec){ stopRec(); return; }
+        rec = new SR(); rec.lang='ja-JP'; rec.interimResults=true; rec.continuous=!!continuous;
+        const el=$(targetId); const base = el.value ? el.value + (targetId==='said'?'\n':'') : '';
+        recBtn=btn; btn.classList.add('rec');
+        if(btn.id==='bigmic') $('bigmic-label').textContent='聞いています。終わったらもう一度押す';
+        rec.onresult = e => {
+            let t=''; for(const r of e.results) t+=r[0].transcript;
+            if(targetId==='tel'||targetId==='zip') t=t.replace(/[^0-9０-９]/g,'');
+            el.value = base + t; el.dispatchEvent(new Event('input'));
+        };
+        rec.onend = () => { btn.classList.remove('rec'); if(btn.id==='bigmic') $('bigmic-label').textContent='ここを押して、まとめて話す'; rec=null; };
+        rec.onerror = () => {};
+        rec.start();
+    }
+    $('bigmic').addEventListener('click', () => startRec('said', $('bigmic'), true));
+    document.querySelectorAll('.mic').forEach(b => b.addEventListener('click', () => startRec(b.dataset.for, b, false)));
+
+    // 送信
+    $('send').addEventListener('click', () => {
+        if(total()===0){ alert('まず「1. 餃子を選ぶ」で数を選んでください。'); $('sec1').scrollIntoView({behavior:'smooth'}); return; }
+        if(!v('said') && !(v('name') && v('tel'))){ alert('お名前とお電話番号を、話すか入力してください。'); $('sec2').scrollIntoView({behavior:'smooth'}); return; }
+        const map = {f_items:itemsText(), f_tare:$('tare').checked?'ほしい':'なし', f_said:v('said'), f_name:v('name'), f_tel:v('tel'), f_zip:v('zip'), f_addr:v('addr'), f_email:v('email'), f_when:v('when'), f_pay:v('pay'), f_gift:v('gift'), f_memo:v('memo')};
+        for(const k in map) $(k).value = map[k];
+        $('next').value = location.origin + location.pathname + '?sent=1';
+        $('f').submit();
+    });
+    if(location.search.includes('sent=1')){ $('sent').style.display='block'; setTimeout(()=>$('sent').scrollIntoView(),300); }
+
+    // 注文書（印刷・FAX用）
+    function sheet(blank){
+        const box = (n) => `<span class="box">${blank||!n?'':n}</span>`;
+        const w = (val) => blank||!val ? '' : val.replace(/[<>&]/g,'');
+        $('sheet').innerHTML = `
+          <p class="sheet-title">海鮮餃子 北京　ご注文書</p>
+          <p class="sheet-fax">FAX送り先　072-849-0606　（お電話 072-849-0433）</p>
+          <table>
+            <tr><th>ご注文<br><small>数を書くか、丸をつけてください（合計2セットまで）</small></th><td>
+              ${ITEMS.map(i=>`<div style="margin:2mm 0">${box(qty[i.id])} セット　${i.name}（${i.price.toLocaleString()}円）</div>`).join('')}
+              <div style="margin:2mm 0">${box(!blank&&$('tare').checked?'○':'')} 追加の特製 餃子のタレ（5人前・瓶）</div></td></tr>
+            ${!blank && v('said') ? `<tr><th>お伝えいただいた内容</th><td>${w(v('said'))}</td></tr>` : ''}
+            <tr><th>お名前</th><td class="write">${w(v('name'))}</td></tr>
+            <tr><th>郵便番号</th><td class="write">${w(v('zip'))}</td></tr>
+            <tr><th>ご住所</th><td class="write" style="height:18mm">${w(v('addr'))}</td></tr>
+            <tr><th>お電話番号</th><td class="write">${w(v('tel'))}</td></tr>
+            <tr><th>お届けの希望</th><td class="write">${blank?'□ いちばん早い日　□ 日にち指定（　　月　　日）':w(v('when'))}</td></tr>
+            <tr><th>お支払いの希望</th><td class="write">${blank?'□ 銀行振込　□ コンビニ払い　□ 相談したい':w(v('pay'))}</td></tr>
+            <tr><th>贈り物の場合<br><small>お届け先・備考</small></th><td class="write" style="height:20mm">${blank?'':w(v('memo'))}</td></tr>
+          </table>
+          <p class="foot">送料は地域により1,150円〜1,920円（2セットまで同額）。冷凍便でお届けします。<br>FAXが届いたら、お店からお電話でご確認とお支払いのご案内をします。スマホで写真を撮ってお送りいただいても構いません。</p>`;
+        window.print();
+    }
+    $('print').addEventListener('click', () => sheet(false));
+    $('printblank').addEventListener('click', () => sheet(true));
+
+    renderItems();
+    </script>
+</body>
+</html>
