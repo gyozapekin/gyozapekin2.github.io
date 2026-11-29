@@ -15,9 +15,10 @@
         .ko .steps { display:flex; gap:6px; margin:14px 0 4px; }
         .ko .steps span { flex:1; text-align:center; padding:8px 4px; border-radius:8px; background:#eee; font-weight:700; font-size:.9em; color:#777; }
         .ko .steps span.on { background:var(--red); color:#fff; }
-        .ko .card { display:flex; gap:12px; align-items:center; border:2px solid #ddd; border-radius:14px; padding:14px; margin:12px 0; background:#fff; }
+        .ko .card { display:flex; flex-wrap:wrap; gap:12px; align-items:center; border:2px solid #ddd; border-radius:14px; padding:14px; margin:12px 0; background:#fff; }
         .ko .card.picked { border-color:var(--red); background:#fff6f4; }
-        .ko .card .info { flex:1; }
+        .ko .card .info { flex:1 1 220px; }
+        .ko .card .qty { margin-left:auto; }
         .ko .card .name { font-weight:900; font-size:1.15em; }
         .ko .card .desc { font-size:.9em; color:#555; line-height:1.5; margin-top:4px; }
         .ko .card .price { font-weight:700; color:var(--red); margin-top:4px; }
@@ -181,9 +182,9 @@
 
     <script>
     const ITEMS = [
-        { id:'kaiou',  name:'海王餃子セット', price:7760, desc:'お店の看板、海王餃子のセット' },
-        { id:'kaisen', name:'海鮮餃子セット', price:6220, desc:'海老・たこ・貝柱と肉餃子。4種類45個入り' },
-        { id:'niku',   name:'肉餃子セット',   price:3850, desc:'先代から続く、北京の定番の肉餃子' }
+        { id:'kaiou',  name:'海王餃子セット', price:7760, desc:'特大の海王餃子2尾に、貝柱・海老・たこ・肉餃子を各9個' },
+        { id:'kaisen', name:'海鮮餃子セット', price:6220, desc:'肉餃子18個と、海老・たこ・しそ入り貝柱を各9個。全45個' },
+        { id:'niku',   name:'肉餃子セット',   price:3850, desc:'先代から続く北京の定番、肉餃子45個' }
     ];
     const MAX = 2;
     const qty = { kaiou:0, kaisen:0, niku:0 };
